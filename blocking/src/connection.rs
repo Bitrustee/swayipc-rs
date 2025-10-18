@@ -16,6 +16,11 @@ impl Connection {
         Ok(Self(unix_stream))
     }
 
+    pub fn new_with_path(socket_path: &std::path::Path) -> Fallible<Self> {
+        let unix_stream = UnixStream::connect(socket_path)?;
+        Ok(Self(unix_stream))
+    }
+
     fn raw_command<D: Deserialize>(&mut self, command_type: CommandType) -> Fallible<D> {
         self.0.write_all(command_type.encode().as_slice())?;
         command_type.decode(receive_from_stream(&mut self.0)?)
